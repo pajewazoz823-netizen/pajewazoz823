@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Flitzer Quest — Mobile Spielwelt</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff8e1;color:#171717}
+a{color:inherit}
+
+.age-overlay{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 20% 20%,rgba(255,206,0,.35),transparent 28%),radial-gradient(circle at 80% 30%,rgba(221,0,0,.32),transparent 30%),linear-gradient(135deg,#050505 0%,#151515 46%,#dd0000 100%);display:flex;align-items:center;justify-content:center;padding:22px}
+.age-link{position:absolute;inset:0;text-decoration:none;color:#fff;display:flex;align-items:center;justify-content:center;padding:22px}
+.age-card{width:min(460px,100%);position:relative;background:rgba(17,17,17,.92);border:3px solid #ffce00;border-radius:34px;padding:38px 26px;text-align:center;box-shadow:0 28px 85px rgba(0,0,0,.58),0 0 40px rgba(255,206,0,.22);overflow:hidden}
+.age-card:before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:linear-gradient(90deg,#000,#dd0000,#ffce00)}
+.age-badge{width:122px;height:122px;margin:8px auto 24px;border-radius:50%;background:#fff;color:#111;border:9px solid #dd0000;display:grid;place-items:center;font-size:40px;font-weight:900;box-shadow:0 0 0 9px rgba(255,206,0,.22)}
+.age-card h2{margin:0 0 14px;color:#fff;font-size:32px;line-height:1.15;font-weight:900}
+.age-card p{margin:0;color:#e5e7eb;font-size:17px;line-height:1.55}
+.age-btn{margin:28px auto 0;width:100%;min-height:72px;border-radius:20px;background:#ffce00;color:#111;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;box-shadow:0 10px 0 #a16207,0 20px 36px rgba(0,0,0,.32)}
+.age-small{margin-top:18px;color:#9ca3af;font-size:12px}
+.close-popup{position:absolute;top:16px;right:16px;z-index:3;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:36px;cursor:pointer}
+
+.hero{min-height:100vh;background:linear-gradient(135deg,#000 0%,#dd0000 52%,#ffce00 100%);display:grid;place-items:center;text-align:center;padding:28px}
+.hero-box{width:min(820px,100%);background:rgba(17,17,17,.88);color:#fff;border:3px solid #ffce00;border-radius:36px;padding:48px 30px;box-shadow:0 30px 85px rgba(0,0,0,.45)}
+.hero-mark{width:104px;height:104px;margin:0 auto 24px;border-radius:28px;background:#fff;color:#111;border:7px solid #dd0000;display:grid;place-items:center;font-size:38px;font-weight:900;transform:rotate(-4deg)}
+.tag,.label{margin:0 0 12px;color:#dd0000;text-transform:uppercase;letter-spacing:.09em;font-size:13px;font-weight:900}
+.hero .tag{color:#ffce00}
+h1{font-size:clamp(50px,8vw,92px);line-height:.9;margin:0 0 18px;letter-spacing:-3px}
+.lead{font-size:20px;line-height:1.6;color:#f3f4f6;max-width:680px;margin:0 auto}
+.cta{display:inline-block;margin-top:28px;background:#ffce00;color:#111;text-decoration:none;font-weight:900;padding:18px 30px;border-radius:999px;box-shadow:0 10px 0 #9a5b00}
+
+.header{position:static;background:#111;color:#fff;border-bottom:6px solid #ffce00;padding:22px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.brand{font-size:25px;font-weight:900}.brand span{color:#ffce00;margin-left:4px}
+nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;font-weight:800}
+.section{padding:76px max(18px,calc((100% - 1120px)/2))}
+.white{background:#fff}.dark{background:#111;color:#fff}.dark h2{color:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}
+h2{font-size:clamp(31px,4vw,52px);line-height:1.07;color:#111;margin:0 0 18px;letter-spacing:-1px}
+p{font-size:17px;line-height:1.7;margin:0}
+.visual{min-height:330px;border-radius:34px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,rgba(255,206,0,.55),transparent 28%),linear-gradient(135deg,#dd0000,#111);font-size:110px;box-shadow:0 24px 60px rgba(17,17,17,.2)}
+.visual.alt{background:radial-gradient(circle at 70% 30%,rgba(255,206,0,.5),transparent 28%),linear-gradient(135deg,#111,#333)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}
+.card{background:#fff8e1;border:1px solid #f3d36b;border-radius:24px;padding:24px;box-shadow:0 14px 34px rgba(17,17,17,.08)}
+.dark .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
+.card span{font-size:38px}.card h3{font-size:22px;margin:14px 0 10px;color:#111}.dark .card h3{color:#fff}
+.steps{display:grid;gap:16px;margin-top:28px}
+.steps div{background:#fff8e1;border-left:7px solid #dd0000;border-radius:18px;padding:20px;font-size:17px}
+.steps b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#111;color:#ffce00;margin-right:10px}
+.info-links{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}
+.info-box{background:#fff;border-radius:24px;padding:26px;border:1px solid #f3d36b;box-shadow:0 14px 34px rgba(17,17,17,.07)}
+.info-box h3{margin:0 0 12px;font-size:22px}
+.footer{background:#111;color:#e5e7eb;padding:36px 18px;text-align:center}
+.footer a{color:#ffce00;text-decoration:none;font-weight:800;margin:0 8px}
+@media(max-width:800px){.header{justify-content:center;text-align:center}nav{justify-content:center}.split,.grid,.info-links{grid-template-columns:1fr}.section{padding:54px 18px}.visual{min-height:230px;font-size:82px}.hero-box{padding:36px 22px}.age-card{padding:34px 22px}.age-card h2{font-size:29px}}
+</style>
+</head>
+<body>
+
+<div class="age-overlay" id="ageOverlay">
+  <a class="age-link" href="https://goin.click/?account=1674" aria-label="Fortfahren">
+    <div class="age-card">
+      <button class="close-popup" id="closePopup" type="button" aria-label="Fenster schließen">×</button>
+      <div class="age-badge">18+</div>
+      <h2>Altersbestätigung</h2>
+      <p>Diese Inhalte sind für volljährige Besucher bestimmt. Tippen Sie auf den Bildschirm, um fortzufahren.</p>
+      <div class="age-btn">Ich bin 18+ — Weiter</div>
+      <div class="age-small">Nur das × schließt dieses Fenster.</div>
+    </div>
+  </a>
+</div>
+
+<section class="hero">
+  <div class="hero-box">
+    <div class="hero-mark">★</div>
+    <p class="tag">Mobile Spielidee • Reaktion • Fortschritt</p>
+    <h1>Flitzer Quest</h1>
+    <p class="lead">Ein dynamisches Spielkonzept für kurze Pausen: Hindernisse erkennen, Timing verbessern und jede Runde sauberer meistern.</p>
+    <a href="#konzept" class="cta">Mehr erfahren</a>
+  </div>
+</section>
+
+<header class="header">
+  <div class="brand">Flitzer<span>Quest</span></div>
+  <nav>
+    <a href="#konzept">Konzept</a>
+    <a href="#spiel">Spiel</a>
+    <a href="#fortschritt">Fortschritt</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+</header>
+
+<main>
+<section id="konzept" class="section split">
+  <div>
+    <p class="label">Spielkonzept</p>
+    <h2>Kurze Runden mit klarer Orientierung</h2>
+    <p>Flitzer Quest ist auf schnelle, leicht verständliche Spielmomente ausgelegt. Der Spieler reagiert auf wechselnde Situationen, erkennt Muster und verbessert mit jeder Runde sein Timing.</p>
+  </div>
+  <div class="visual">🎮</div>
+</section>
+
+<section id="spiel" class="section white">
+  <p class="label">Spielmechanik</p>
+  <h2>Einfacher Einstieg, steigende Herausforderung</h2>
+  <div class="grid">
+    <article class="card"><span>⚡</span><h3>Reaktion</h3><p>Kurze Aktionen sorgen für ein direktes und verständliches Spielerlebnis.</p></article>
+    <article class="card"><span>🎯</span><h3>Timing</h3><p>Jede Runde belohnt Aufmerksamkeit und den richtigen Moment.</p></article>
+    <article class="card"><span>📱</span><h3>Mobile Nutzung</h3><p>Große Elemente und klare Flächen funktionieren sauber auf Smartphones.</p></article>
+  </div>
+</section>
+
+<section class="section dark split">
+  <div class="visual alt">🚀</div>
+  <div>
+    <p class="label">Spielgefühl</p>
+    <h2>Dynamisch, übersichtlich und modern</h2>
+    <p>Die Gestaltung setzt auf starke Kontraste, klare Signale und kurze Informationsblöcke. Dadurch bleibt die Seite auch auf kleinen Bildschirmen gut lesbar und vermittelt schnell das Spielgefühl.</p>
+  </div>
+</section>
+
+<section id="fortschritt" class="section white">
+  <p class="label">Fortschritt</p>
+  <h2>Motivation durch sichtbare Entwicklung</h2>
+  <p>Der Spielablauf ist so aufgebaut, dass der Nutzer schnell versteht, was verbessert werden kann. Kleine Ziele, neue Muster und sichtbare Etappen sorgen für ein klares Gefühl von Fortschritt.</p>
+  <div class="steps">
+    <div><b>1</b> Sofortiger Einstieg mit verständlicher Spielidee.</div>
+    <div><b>2</b> Neue Situationen erhöhen die Aufmerksamkeit.</div>
+    <div><b>3</b> Bessere Ergebnisse entstehen durch Übung und Timing.</div>
+    <div><b>4</b> Mobile-first Aufbau sorgt für schnelle Orientierung.</div>
+  </div>
+</section>
+
+<section id="kontakt" class="section">
+  <p class="label">Informationen</p>
+  <h2>Kontakt und rechtliche Hinweise</h2>
+  <div class="info-links">
+    <div class="info-box"><h3>Impressum</h3><p>Flitzer Quest Media<br>Musterstraße 12<br>10115 Berlin<br>Deutschland</p></div>
+    <div class="info-box"><h3>Datenschutz</h3><p>Diese Seite informiert über ein Spielkonzept. Personenbezogene Daten werden nur im technisch notwendigen Umfang verarbeitet.</p></div>
+    <div class="info-box"><h3>Kontakt</h3><p>Bei Fragen zur Seite oder zum Inhalt erreichen Sie uns über:<br>kontakt@flitzerquest.example</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  © 2026 Flitzer Quest. Alle Rechte vorbehalten.
+  <br><br>
+  <a href="#kontakt">Impressum</a>
+  <a href="#kontakt">Datenschutz</a>
+  <a href="#kontakt">Kontakt</a>
+</footer>
+
+<script>
+(function(){
+  const closeBtn = document.getElementById("closePopup");
+  const overlay = document.getElementById("ageOverlay");
+
+  closeBtn.addEventListener("click", function(event){
+    event.preventDefault();
+    event.stopPropagation();
+    overlay.style.display = "none";
+  });
+})();
+</script>
+
+</body>
+</html>
